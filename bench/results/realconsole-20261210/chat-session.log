@@ -1,0 +1,26 @@
+02:06:02 +   0.0s  console buffer 120 x 9001
+02:06:02 +   0.0s  GPU memory in use before: 855 MiB
+02:06:02 +   0.0s  starting: -m paddock chat --label chat-e2e --think low --idle-minutes 0.5
+02:06:28 +  26.1s  ok: the first prompt (set-up and model load)
+02:06:38 +  35.4s  ok: answer 1
+02:06:38 +  36.2s  ok: the prompt after /status
+02:06:45 +  42.3s  ok: answer 2 (the pasted message)
+02:06:45 +  42.5s  GPU memory in use, model loaded: 11359 MiB; free RAM 7349 MB, commit room 32406 MB; GPU lock free for others: False
+02:07:15 +  72.9s  ok: the idle unload (no key for 30 s)
+02:07:18 +  76.1s  after the idle unload: GPU memory in use 855 MiB; GPU lock free for others: True; the event: [{'seq': 40, 't': 72.484, 'wall': '2026-12-10T02:07:15', 'kind': 'idle_unload', 'after_s': 30, 'problem': ''}]
+02:07:46 + 103.9s  ok: answer 3 (after the model was loaded again)
+02:07:46 + 104.0s  after the reload: GPU memory in use 11375 MiB; GPU lock free for others: False
+02:07:55 + 112.6s  pressing Esc (model turns finished since the message: 0)
+02:07:55 + 112.8s  ok: the prompt back after Esc
+02:07:55 + 112.8s  Esc to prompt: 0.3 s
+02:09:05 + 183.0s  ok: answer 5 (after the interrupted turn)
+02:09:06 + 184.2s  ok: the prompt after /diff
+02:09:06 + 184.3s  before /clear: free RAM 6794 MB, commit room 31999 MB
+02:09:07 + 185.0s  ok: the prompt after /clear
+02:09:13 + 190.9s  ok: answer 6 (new conversation, same box)
+02:09:13 + 190.9s  after the first answer of the new conversation: free RAM 7541 MB, commit room 32751 MB
+02:09:14 + 191.9s  chat exit code: 0
+02:09:14 + 191.9s  console buffer 120 x 9001
+02:09:17 + 195.0s  GPU memory in use after: 855 MiB
+02:09:17 + 195.0s  run folder: C:\Users\Owner\projects\paddock\runs\20261210-020603-chat-e2e
+02:09:17 + 195.0s  driver done

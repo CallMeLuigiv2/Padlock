@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 STOP
 bench/results/*.server.log
+# what the real-console test drivers write next to themselves
+bench/realconsole/**/*.log
+bench/realconsole/**/*.jsonl
+bench/realconsole/**/*.txt
+bench/realconsole/chat/session/
+bench/realconsole/chat/ctrlc/

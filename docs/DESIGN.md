@@ -528,7 +528,7 @@ see. A small driver program put key events into that console's input buffer,
 the way a keyboard does, and compared what the reader returned. Nothing was
 sent to the desktop. One of them failed on the first try in a way the unit
 tests, with their imitation keyboard, had not shown: the arrow key after the
-`à` fix.
+`à` fix. The driver programs are in `bench/realconsole/`.
 
 ### 7.7 An idle session gives the GPU back
 

@@ -1,0 +1,22 @@
+{"console": "KeyConsole", "color": true}
+{"waiting": 1}
+{"n": 1, "got": "voil\u00e0"}
+{"waiting": 2}
+{"n": 2, "got": "\u00e0s vezes"}
+{"waiting": 3}
+{"n": 3, "got": "ab"}
+{"waiting": 4}
+{"n": 4, "got": "hi \ud83d\ude00"}
+{"waiting": 5}
+{"n": 5, "got": "pip install \\\n  foo"}
+{"waiting": 6}
+{"n": 6, "got": "C:\\temp\\"}
+{"waiting": 7}
+{"n": 7, "got": "one\ntwo"}
+{"waiting": 8}
+{"n": 8, "got": "a\nb"}
+{"waiting": 9}
+{"n": 9, "got": "red [31mx"}
+{"waiting": 10}
+{"n": 10, "got": true, "looks": 22, "slowest_look_ms": 0.0}
+{"done": true}

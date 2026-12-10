@@ -1114,7 +1114,8 @@ attempt is left unscored.
 (data-question), find two planted security holes (find-vuln), fix a bug so
 that the tests pass (fix-bug), write code to a specification
 (implement-spec). Each is judged by a check that does not ask the model, and
-the checks were proven beforehand (`eval --validate`, 13 of 13). Three
+the checks were proven beforehand (`eval --validate`, 13 of 13, and again
+after the evals with the same outcome). Three
 attempts per task per setting, so 12 attempts each. Every attempt gets a
 fresh model server and a fresh sandbox, and at most 40 turns and 900 s.
 `configs/eval-shipped.toml` (draft 4, batch 512) ran first, then
@@ -1158,9 +1159,10 @@ now on (`paddock/config.py`). `configs/shipped.toml` goes back to 4 and 512.
 **The campaign that stopped itself.** The first try of the shipped run, at
 00:44, solved two attempts and then ended with `only 13563 MB of RAM is
 free; loading the model needs 14500`. That was my campaign code, not the
-PC. The memory check of attempt 3 ran within a second of attempt 2's model
-server being stopped, before Windows had taken its 10 GB of RAM back. A few
-seconds later 19,275 MB were free. A campaign ends at the first refusal of
+PC. The memory check of attempt 3 ran right after attempt 2's model server
+was stopped, before Windows had taken its 10 GB of RAM back. A few seconds
+later 19,275 MB were free (read by hand at the time; that reading is in no
+file). A campaign ends at the first refusal of
 this kind on purpose (the next attempt would meet the same PC), so it
 stopped. The fix: between two attempts the campaign now waits up to 60 s
 for the memory to come back before it lets the next attempt check (with a
@@ -1192,6 +1194,10 @@ prevent.
 
 **Guess before the run.** That the reviewer is right. I did not know
 whether one flag at the start of the helper would be enough, or which.
+
+**Where the scripts are.** `bench/realconsole/` (its README says how each
+is started). What they wrote that night is kept in
+`bench/results/realconsole-20261210/`.
 
 **Method.** No model, no GPU. A probe takes a lock on a test file
 (`/tmp/paddock-ctrlc-probe.lock`) through the harness's own lock code, on a
@@ -1241,7 +1247,10 @@ harness (the job object of E10b).
 | First reading after it (logged 0.4 s later) | 858 MiB | no |
 | Second reading (logged 0.8 s later) | 858 MiB | yes |
 
-The lock was given back after the GPU was empty, not before. The screen
+(The times are from the log's time column. The driver's own labels, "+0.0s"
+and "+0.6s", count from its first reading.) "Empty" here means back at the
+level from before the model was loaded, which was 855 MiB: other programs
+use that much. The lock was given back after the GPU was empty, not before. The screen
 showed "Ctrl+C: stopping. The changes are saved and everything is cleaned
 up first" at once, the session ended with exit code 0 and
 `aborted: Ctrl+C`, with no clean-up problem, no sandbox left and the lock
@@ -1256,7 +1265,7 @@ a driver program into a console nobody could see, the model for real):
 | Two messages, one of them pasted with line breaks | answered, 3 turns each |
 | Model loaded | GPU 11,359 MiB, free RAM 7,349 MB, lock not free for others |
 | 30 s without a key (`--idle-minutes 0.5`) | model unloaded; GPU 855 MiB; lock **free** for others |
-| Next message | lock taken again, model loaded again (about 20 s), then answered in 8 s; GPU 11,375 MiB, lock not free |
+| Next message | lock taken again, model loaded again (17 s by the server's log), then answered in 8 s; GPU 11,375 MiB, lock not free |
 | Esc while the model wrote | prompt back in 0.3 s; the next message was answered |
 | `/diff`, `/clear`, a message in the new conversation, `/exit` | all as expected; exit code 0, `chat_ended`, no clean-up problem, GPU back at 855 MiB |
 
@@ -1281,7 +1290,7 @@ a driver program into a console nobody could see, the model for real):
 | Prompt layout | | fixed start, history only grows | built in, tested | E03: 0.6 s against 6.1 s of waiting by turn 6 |
 | Context window | | 8,192 | 32,768 | E04: a capability setting; 32,768 costs 10% |
 | Draft depth | 4 | 2 (+36%) | **2** since 2026-12-10 (4 in `configs/shipped.toml`) | E02, E09a. Changes what is written (E02b, E02c). The task evals that had to clear it: 12 of 12 with it, 12 of 12 without (E13) |
-| Batch size | 512 | 2,048 reads +87% | **1,024** since 2026-12-10 (512 in `configs/shipped.toml`) | E07, E09b. 1,024 gets +40% reading for about 300 MB of RAM; 2,048 costs about 900 MB, and memory is what this PC is short of. Cleared together with draft depth (E13) |
+| Batch size | 512 | 2,048 reads +87% | **1,024** since 2026-12-10 (512 in `configs/shipped.toml`) | E07, E09b. 1,024 gets +40% reading for about 300 MB of RAM; 2,048 costs about 900 MB, and memory is what this PC is short of. Cleared together with draft depth (E13): the evals ran the two as one setting, never batch 1,024 alone |
 | CPU threads | 12 | no difference | 12 | E01 |
 | GPU memory kept free | 1,024 MiB | 256 MiB (+5%) | 1,024 MiB | E05: at 256 the GPU memory meter breaks |
 | Cache precision | 16-bit | 4-bit (+11%) | 16-bit | E06: lossy, and nothing here can prove it harmless |
@@ -1406,9 +1415,9 @@ One trial each: this shows the mechanism works, not how often.
 ## Checked by other models
 
 The rule for this project is that the model that wrote something does not
-get to be the one that says it is right. Three reviews were done by other
-models, each given the work and not my conclusions. Their reports are in
-`docs/reviews/`.
+get to be the one that says it is right. The reviews below were done by
+other models, each given the work and not my conclusions. Their reports are
+in `docs/reviews/`.
 
 | Review | By | What it did | What it found |
 |---|---|---|---|
@@ -1416,6 +1425,10 @@ models, each given the work and not my conclusions. Their reports are in
 | B, this notebook | Claude Haiku | recomputed about 190 numbers from the raw files, the crash dumps and the Windows event log | about 175 matched; 13 did not |
 | C, the documents and the fixes | Claude Sonnet | checked every statement about the code against the code, and reviewed the code written after review A | 12 false statements; 11 new bugs (1 high) |
 | D, the fixes after C | Claude Sonnet | checked each of C's findings against the changed code, broke the code twelve ways to see whether a test notices, read the two scripts that cannot be run | all 11 bugs fixed; 13 new findings (2 medium) |
+| E, chat mode | Claude Sonnet | read the new code, ran three experiments of its own and nine mutations | 0 critical, 0 high, 7 medium, 13 low |
+| F, the numbers of 2026-12-10 before the evals | Claude Haiku | recomputed E02c, E09b, E10 and E11's new numbers from the raw files | about 69 matched; 1 did not (a prompt size, off by 2 tokens); 3 wording notes |
+| G, the fixes after E | Claude Sonnet | checked each of E's findings, ran 4,000 random histories through the new cutting rule, six whole-session scenarios and twenty mutations | of E's 20: 12 fixed, 6 partly, 2 not; 15 new findings (4 medium, 11 low) |
+| I, the numbers of E12 to E14 | Claude Haiku | recomputed every number of E13 and E14 and the new parts of E12 and "Load crashes" | 0 mismatches; 4 wording notes, all taken; 2 numbers that are in no file |
 
 What review B changed in this notebook: the method section claimed every arm
 writes the same words (false for five experiments, and it weakens every speed
@@ -1444,5 +1457,23 @@ load the harness asked the server to unload before ending it, which can wait a
 minute; a benchmark in which every block fails reported success. Fixed, with
 tests. Each round found fewer and smaller things (1 critical, then 1 high,
 then 2 medium), which is the direction it should go, but it did not reach
-zero: **the fixes made after review D have had the checks listed in
-`PROGRESS.md` and no further review.**
+zero. The fixes made after review D were not reviewed again as such. The
+files they are in were read again by reviews E and G, for chat mode.
+
+What review E changed (chat mode, first version): an idle session gave the
+memory back but kept the GPU lock, while the screen said the GPU was free;
+the rule that cuts old history, made for one task, kept a chat's first
+request for ever and left answers without their question; loading the model
+again after an idle unload checked less than a start does; a pipe that
+stays open and silent hid a watchdog alarm; "backslash, Enter" removed
+characters from pasted shell lines; a session that outlived its box lost
+the whole workspace without a word; and the suspicion about Ctrl+C that E14
+then showed to be true.
+
+What review G changed: two messages of just under half the window, one
+after the other, wedged the conversation until `/clear`; with
+`own_server = false` a model that your own Ollama had dropped was loaded
+again with no memory check; a second Ctrl+C during the tear-down killed
+the step that saves the changes; and this notebook said the prompt cache
+was off in a chat before the code did it. Fixed, with tests
+(`tests/test_review_g.py`).

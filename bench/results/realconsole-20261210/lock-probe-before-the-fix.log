@@ -1,0 +1,17 @@
+01:33:23  test lock file /tmp/paddock-ctrlc-probe.lock in distro Ubuntu
+01:33:23  [as it is now] taken: held()=True  free for others=False
+01:33:26  [as it is now] 3 s after Ctrl+C: this process saw it=True  held()=False  free for others=True
+01:33:26  [as it is now] release() took 0.00 s; free for others=True
+01:33:26  [new process group] taken: held()=True  free for others=False
+01:33:30  [new process group] 3 s after Ctrl+C: this process saw it=True  held()=True  free for others=False
+01:33:30  [new process group] release() took 0.02 s; free for others=True
+01:33:30  [no window] taken: held()=True  free for others=False
+01:33:33  [no window] 3 s after Ctrl+C: this process saw it=True  held()=True  free for others=False
+01:33:33  [no window] release() took 0.02 s; free for others=True
+01:33:34  [new group + no window] taken: held()=True  free for others=False
+01:33:37  [new group + no window] 3 s after Ctrl+C: this process saw it=True  held()=True  free for others=False
+01:33:37  [new group + no window] release() took 0.00 s; free for others=True
+01:33:37  [as it is now, again] taken: held()=True  free for others=False
+01:33:41  [as it is now, again] 3 s after Ctrl+C: this process saw it=True  held()=False  free for others=True
+01:33:41  [as it is now, again] release() took 0.00 s; free for others=True
+01:33:41  done

@@ -1,0 +1,30 @@
+{"console": "KeyConsole", "color": true, "stdin_tty": true, "stdout_tty": true}
+{"waiting": 1}
+{"n": 1, "got": "hello"}
+{"waiting": 2}
+{"n": 2, "got": "line1\nline2\nline3"}
+{"waiting": 3}
+{"n": 3, "got": "abd"}
+{"waiting": 4}
+{"n": 4, "got": "kept"}
+{"waiting": 5}
+{"n": 5, "got": "x"}
+{"waiting": 6}
+{"n": 6, "got": "a\nb"}
+{"waiting": 7}
+{"n": 7, "got": "z"}
+{"waiting": 8}
+{"n": 8, "got": null}
+{"waiting": 9}
+{"n": 9, "got": null, "after_s": 0.51}
+{"waiting": 10}
+{"n": 10, "got": "after", "idle_calls": 47, "longest": 1.06, "printed": 1}
+{"waiting": 11}
+{"n": 11, "got": true, "looks": 17}
+{"waiting": 12}
+{"n": 12, "got": "KeyboardInterrupt"}
+{"waiting": 13}
+{"n": 13, "got": "KeyboardInterrupt"}
+{"waiting": 14}
+{"n": 14, "got": "nothing", "main_thread": "KeyboardInterrupt in the main thread"}
+{"done": true}

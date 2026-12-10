@@ -1,0 +1,14 @@
+02:09:53 +   0.0s  console buffer 120 x 9001
+02:09:53 +   0.0s  GPU memory in use before: 855 MiB
+02:09:53 +   0.0s  starting: -m paddock chat --label chat-ctrlc --think low
+02:10:17 +  23.9s  ok: the first prompt (set-up and model load)
+02:10:26 +  32.6s  before Ctrl+C: GPU memory in use 11357 MiB; GPU lock free for others: False
+02:10:26 +  32.6s  sending Ctrl+C to this console (everything that shares it gets the signal)
+02:10:26 +  32.6s  driver saw Ctrl+C (ignored)
+02:10:26 +  33.0s    + 0.0s after Ctrl+C: GPU memory in use 858 MiB; GPU lock free for others: False
+02:10:26 +  33.4s    + 0.6s after Ctrl+C: GPU memory in use 858 MiB; GPU lock free for others: True
+02:10:27 +  33.6s  chat exit code: 0
+02:10:27 +  33.6s  console buffer 120 x 9001
+02:10:30 +  36.7s  GPU memory in use after: 855 MiB
+02:10:30 +  36.7s  run folder: C:\Users\Owner\projects\paddock\runs\20261210-020953-chat-ctrlc
+02:10:30 +  36.7s  driver done
