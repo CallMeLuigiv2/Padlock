@@ -1,0 +1,1 @@
+Write a detailed technical explanation, at least 1500 words long, of how a CPU executes a program: fetch, decode, execute, memory access and write-back. Explain pipelining, branch prediction and caches along the way. Use plain paragraphs, no lists.

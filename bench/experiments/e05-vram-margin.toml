@@ -1,0 +1,26 @@
+name = "e05-vram-margin"
+question = "The server leaves 1,024 MiB of GPU memory unused as a safety margin. Is the model faster if it may use more of it?"
+hypothesis = "Slightly. Every 364 MiB of margin given up moves one more layer's experts onto the GPU (19 of 42 today). Going from 1,024 to 256 should add 2 layers and a few percent. Below roughly 300 MiB free the driver may start borrowing system RAM for the GPU, and then speed drops sharply."
+prompt = "prompts/essay.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+num_ctx = 8192
+temperature = 0
+seed = 7
+# Carried forward from E02: depth 2 was the fastest draft setting, so every later
+# experiment is measured at the setting that will actually be used.
+draft_num_predict = 2
+
+[[arm]]
+name = "margin-1024"
+env = { LLAMA_ARG_FIT_TARGET = 1024 }
+[[arm]]
+name = "margin-640"
+env = { LLAMA_ARG_FIT_TARGET = 640 }
+[[arm]]
+name = "margin-256"
+env = { LLAMA_ARG_FIT_TARGET = 256 }

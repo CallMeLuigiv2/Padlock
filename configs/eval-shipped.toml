@@ -1,0 +1,11 @@
+# The capability gate, arm A: the settings Ollama ships, at the harness's context size.
+#
+#   python -m paddock --config configs/eval-shipped.toml eval --label shipped --repeat 3
+[model.options]
+draft_num_predict = 4
+num_batch = 512
+
+[budget]
+# An eval attempt gets 15 minutes and 40 turns, not the hour and 60 turns of a real run.
+max_steps = 40
+max_wall_s = 900

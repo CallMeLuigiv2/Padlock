@@ -1,0 +1,6 @@
+# Every text file is checked out with LF line ends, on Windows too. Many of these
+# files are copied into a Linux box (eval tasks, the tool helper, shell scripts),
+# and a task's files must be byte for byte what the evals were run on.
+* text=auto eol=lf
+*.sh text eol=lf
+sandbox/* text eol=lf

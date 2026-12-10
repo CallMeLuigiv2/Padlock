@@ -1,0 +1,12 @@
+# The default settings with the model server's own prompt cache switched off.
+#
+# The server keeps earlier conversations in system RAM (up to 8,192 MiB, its
+# log says so). The harness keeps the start of its prompt fixed, so it has
+# little use for that cache, and RAM is what this PC is short of
+# (docs/LAB-NOTEBOOK.md, E11).
+#
+#   python -m paddock --config configs/no-prompt-cache.toml run --task "..."
+#
+# Check that the switch arrived: look for "cache" in the run's server.log.
+[model.server_env]
+LLAMA_ARG_CACHE_RAM = "0"

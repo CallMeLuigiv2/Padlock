@@ -1,0 +1,8 @@
+# First-contact settings: the context size that was already measured to fit this PC.
+[model]
+think = "low"
+[model.options]
+num_ctx = 8192
+[budget]
+max_steps = 12
+max_wall_s = 900

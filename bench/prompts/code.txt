@@ -1,0 +1,1 @@
+Write a complete Python module that implements an LRU cache class with get, put, delete and a maximum size, using a dictionary and a doubly linked list. Then write a complete pytest test file for it with at least ten tests. Output only code, no explanation.

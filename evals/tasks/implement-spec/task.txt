@@ -1,0 +1,1 @@
+Implement the three functions described in /work/SPEC.md in /work/textkit.py. Write your own tests and run them. When you are confident every rule in the spec is met, call finish.

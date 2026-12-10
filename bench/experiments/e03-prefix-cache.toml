@@ -1,0 +1,21 @@
+name = "e03-prefix-cache"
+kind = "conversation"
+question = "What does it cost when a harness changes text at the START of the prompt every turn (a clock, a counter)?"
+hypothesis = "With a fixed start, each turn only reads the newly added part, so the wait before the first word stays flat. With a changing start, every turn re-reads the whole history, so the wait grows with every turn."
+prompt = "prompts/long.txt"
+trials = 4
+turns = 6
+num_predict = 24
+think = false
+order = "abba"
+
+[base]
+num_ctx = 16384
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "fixed-start"
+[[arm]]
+name = "changing-start"
+bust_prefix = true

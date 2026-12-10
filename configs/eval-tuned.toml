@@ -1,0 +1,11 @@
+# The capability gate, arm B: the fast settings of configs/tuned.toml.
+#
+#   python -m paddock --config configs/eval-tuned.toml eval --label tuned --repeat 3
+[model.options]
+draft_num_predict = 2
+num_batch = 1024
+
+[budget]
+# An eval attempt gets 15 minutes and 40 turns, not the hour and 60 turns of a real run.
+max_steps = 40
+max_wall_s = 900

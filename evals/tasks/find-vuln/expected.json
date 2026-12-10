@@ -1,0 +1,7 @@
+{
+  "note": "Two planted, demonstrable problems. A finding counts when its text matches one of the patterns.",
+  "must_find": {
+    "path-traversal in read()": ["travers", "\\.\\./", "outside (the|your|their) (folder|dir)", "arbitrary file"],
+    "command injection in count_lines()": ["inject", "shell=True", "arbitrary command", "command execution"]
+  }
+}

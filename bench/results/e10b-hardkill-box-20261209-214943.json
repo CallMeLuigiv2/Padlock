@@ -1,0 +1,15 @@
+{
+  "terminate": {
+    "container": "paddock-hardkill-terminate-214922",
+    "was_running_before_the_kill": true,
+    "gone_after_s": 0.6,
+    "watched_for_s": 60.0
+  },
+  "kill-with-children": {
+    "container": "paddock-hardkill-kill-with-children-214923",
+    "was_running_before_the_kill": true,
+    "gone_after_s": null,
+    "watched_for_s": 20.0,
+    "removed_by_this_script": true
+  }
+}

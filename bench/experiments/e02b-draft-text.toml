@@ -1,0 +1,24 @@
+name = "e02b-draft-text"
+question = "E02 showed that each draft depth writes a DIFFERENT text at temperature 0. Where do the texts part ways: from the first word, or after a long shared start?"
+hypothesis = "After a long shared start. Checking several guessed tokens in one pass changes the rounding of the arithmetic very slightly. Where two candidate words are almost tied, that can flip the pick, and from there on the texts differ. If the texts differed from the first words instead, drafting would be changing the model's answers and not only its speed."
+prompt = "prompts/essay.txt"
+trials = 2
+num_predict = 256
+think = false
+order = "abba"
+save_text = true
+
+[base]
+num_ctx = 8192
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "draft-0"
+options = { draft_num_predict = 0 }
+[[arm]]
+name = "draft-2"
+options = { draft_num_predict = 2 }
+[[arm]]
+name = "draft-4"
+options = { draft_num_predict = 4 }

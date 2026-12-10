@@ -1,0 +1,28 @@
+name = "e04-context"
+question = "What does a bigger context window cost in speed on this PC?"
+hypothesis = "Little. The server log shows this model needs about 200 MiB of GPU memory per 8,192 tokens of context, and one layer's experts take 364 MiB. So 32,768 tokens should push about 2 of the 19 expert layers off the GPU: a few percent slower, not more."
+prompt = "prompts/essay.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+temperature = 0
+seed = 7
+# Carried forward from E02: depth 2 was the fastest draft setting, so every later
+# experiment is measured at the setting that will actually be used.
+draft_num_predict = 2
+
+[[arm]]
+name = "ctx-8192"
+options = { num_ctx = 8192 }
+[[arm]]
+name = "ctx-16384"
+options = { num_ctx = 16384 }
+[[arm]]
+name = "ctx-32768"
+options = { num_ctx = 32768 }
+[[arm]]
+name = "ctx-65536"
+options = { num_ctx = 65536 }

@@ -1,0 +1,11 @@
+# The two settings as the model ships with them, in place of the harness's
+# faster defaults (docs/LAB-NOTEBOOK.md, E13 and "Where the settings ended up").
+#
+#   python -m paddock --config configs/shipped.toml run ...
+#   python -m paddock --config configs/shipped.toml chat
+#
+# Use it to compare, or if the model's work looks worse with the fast
+# settings on a kind of task the four eval tasks do not cover.
+[model.options]
+draft_num_predict = 4
+num_batch = 512

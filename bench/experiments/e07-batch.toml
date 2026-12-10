@@ -1,0 +1,30 @@
+name = "e07-batch"
+question = "Does a bigger batch size make the model READ a long prompt faster? (An agent reads far more than it writes.)"
+hypothesis = "Yes, up to a point: 1,024 or 2,048 beats the default 512 for reading, and writing speed does not change."
+prompt = "prompts/long.txt"
+cache_bust = true
+trials = 6
+num_predict = 32
+think = false
+order = "abba"
+
+[base]
+num_ctx = 16384
+temperature = 0
+seed = 7
+# Carried forward from E02: depth 2 was the fastest draft setting, so every later
+# experiment is measured at the setting that will actually be used.
+draft_num_predict = 2
+
+[[arm]]
+name = "batch-256"
+options = { num_batch = 256 }
+[[arm]]
+name = "batch-512"
+options = { num_batch = 512 }
+[[arm]]
+name = "batch-1024"
+options = { num_batch = 1024 }
+[[arm]]
+name = "batch-2048"
+options = { num_batch = 2048 }

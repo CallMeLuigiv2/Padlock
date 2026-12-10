@@ -1,0 +1,31 @@
+name = "e01-threads"
+question = "How many CPU threads should the model use? (Two thirds of it runs on the CPU.)"
+hypothesis = "Best near 12, the number of physical cores. 24 (every hyper-thread) is slower, 6 is slower. Ollama's own default lands close to the best."
+prompt = "prompts/essay.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+num_ctx = 8192
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "default"
+[[arm]]
+name = "threads-6"
+options = { num_thread = 6 }
+[[arm]]
+name = "threads-8"
+options = { num_thread = 8 }
+[[arm]]
+name = "threads-12"
+options = { num_thread = 12 }
+[[arm]]
+name = "threads-16"
+options = { num_thread = 16 }
+[[arm]]
+name = "threads-24"
+options = { num_thread = 24 }

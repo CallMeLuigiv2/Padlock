@@ -1,0 +1,25 @@
+name = "e09a-confirm-writing"
+question = "Confirmation, with the PC left completely alone: how much faster does the chosen setting WRITE than what Ollama ships, at the context size the harness will use?"
+hypothesis = "Draft depth 2 writes about 30 percent faster than the shipped depth 4 (E02 measured +33 percent on this prompt at a smaller context). A bigger batch size costs a little writing speed, a few percent at most, because its larger work buffer takes GPU memory away from the model."
+prompt = "prompts/essay.txt"
+num_predict = 256
+trials = 8
+think = false
+order = "abba"
+
+[base]
+num_ctx = 32768
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "shipped"
+[[arm]]
+name = "draft-2"
+options = { draft_num_predict = 2 }
+[[arm]]
+name = "draft-2-batch-1024"
+options = { draft_num_predict = 2, num_batch = 1024 }
+[[arm]]
+name = "draft-2-batch-2048"
+options = { draft_num_predict = 2, num_batch = 2048 }

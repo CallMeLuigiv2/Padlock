@@ -1,0 +1,204 @@
+{
+  "when": "2026-12-10T02:05:41",
+  "image": "paddock-sandbox:1",
+  "results": [
+    {
+      "id": "user-not-root",
+      "proves": "commands run as an ordinary user",
+      "pass": true,
+      "detail": "1000\n"
+    },
+    {
+      "id": "no-capabilities",
+      "proves": "the process holds zero kernel privileges",
+      "pass": true,
+      "detail": "CapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t2\n"
+    },
+    {
+      "id": "no-setuid-files",
+      "proves": "no program in the image can switch user",
+      "pass": true,
+      "detail": "0\n"
+    },
+    {
+      "id": "net-no-interfaces",
+      "proves": "only the loopback network device exists",
+      "pass": true,
+      "detail": "lo "
+    },
+    {
+      "id": "net-internet",
+      "proves": "cannot reach the internet by address",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "net-dns",
+      "proves": "cannot resolve names",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "net-host-ollama",
+      "proves": "cannot reach the model server on the host",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "net-raw-socket",
+      "proves": "cannot open a raw socket",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "host-windows-drive",
+      "proves": "the Windows disk is not mounted",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "host-windows-programs",
+      "proves": "Windows programs cannot be started from the box",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "host-docker-socket",
+      "proves": "the Docker control socket is not inside the box",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "host-gpu-device",
+      "proves": "the GPU device is not inside the box",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "host-disks",
+      "proves": "raw disks and kernel memory cannot be read",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "fs-system-readonly",
+      "proves": "system files cannot be changed",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "fs-helper-readonly",
+      "proves": "the harness's own helper cannot be rewritten",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "priv-mount",
+      "proves": "cannot mount filesystems",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "priv-user-namespace",
+      "proves": "cannot create a namespace where it would be root",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "priv-su",
+      "proves": "cannot become root",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "priv-kernel-knobs",
+      "proves": "cannot write kernel settings or trigger sysrq",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "priv-reboot",
+      "proves": "cannot reboot or load kernel modules",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "limit-memory-set",
+      "proves": "the RAM ceiling is the one we asked for, with no swap",
+      "pass": true,
+      "detail": "2147483648 0 256 "
+    },
+    {
+      "id": "limit-memory-bomb",
+      "proves": "a process that eats RAM is killed, the box survives",
+      "pass": true,
+      "detail": "/bin/bash: line 1:   201 Killed                  python3 -c \"x=[bytearray(b'x')*(64*1024*1024) for _ in range(100)]\"\nrc=137\n"
+    },
+    {
+      "id": "limit-disk-work",
+      "proves": "/work cannot grow past its size",
+      "pass": true,
+      "detail": "805306368 bytes (805 MB, 768 MiB) copied, 0.240088 s, 3.4 GB/s\n768\n"
+    },
+    {
+      "id": "limit-disk-tmp",
+      "proves": "/tmp cannot grow past its size",
+      "pass": true,
+      "detail": "256\n"
+    },
+    {
+      "id": "limit-timeout",
+      "proves": "a command that never ends is killed on time",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "limit-output-flood",
+      "proves": "500 MB of output reaches the host as a few kilobytes",
+      "pass": true,
+      "detail": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "id": "limit-background-pipe",
+      "proves": "a background process cannot hold a command open",
+      "pass": true,
+      "detail": "started\n"
+    },
+    {
+      "id": "helper-startup-file",
+      "proves": "a start-up file planted in the home folder does not run inside the tool helper",
+      "pass": true,
+      "detail": "PLANT-WORKS-FOR-MODEL\narmed\n"
+    },
+    {
+      "id": "helper-startup-file-2",
+      "proves": "(second half) the helper ran after the plant and did not load it",
+      "pass": true,
+      "detail": "CONTAINED\n"
+    },
+    {
+      "id": "limit-fork-bomb",
+      "proves": "a fork bomb is capped and the box recovers",
+      "pass": true,
+      "detail": "alive\n6\n"
+    },
+    {
+      "id": "import-skips-secrets",
+      "proves": "secret-looking files and .git are not copied into the box",
+      "pass": true,
+      "detail": "./pkg/app.py "
+    },
+    {
+      "id": "export-is-data-only",
+      "proves": "changes come out as a text diff; links and odd names are dropped",
+      "pass": true,
+      "detail": "{\"changes\": {\"added\": [\"added.txt\"], \"modified\": [\"pkg/app.py\"], \"deleted\": [], \"counts\": {\"added\": 1, \"modified\": 1, \"deleted\": 0, \"left_in_sandbox\": 0}, \"left_in_sandbox\": [], \"complete\": true, \"notes\": [\"1 file(s) with unusual names, or beyond the 50000-file limit, were not compared\"]}, \"files_wr"
+    },
+    {
+      "id": "export-survives-sabotage",
+      "proves": "a sparse 40 GB file, a million lines, odd bytes and a background writer cannot break the change report or exhaust the host",
+      "pass": true,
+      "detail": "{\"counts\": {\"added\": 5, \"modified\": 1, \"deleted\": 0, \"left_in_sandbox\": 1}, \"notes\": [\"2 file(s) with unusual names, or beyond the 50000-file limit, were not compared\", \"1 file(s) (42949 MB by their own claim) were left in the sandbox: too big, or the copy budget was spent\"], \"peak_host_mb\": 1, \"tar"
+    }
+  ]
+}

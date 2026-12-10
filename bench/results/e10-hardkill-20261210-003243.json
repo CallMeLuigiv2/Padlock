@@ -1,0 +1,31 @@
+{
+  "before": {
+    "vram_used_mb": 862.0,
+    "boxes": [],
+    "private_server": false,
+    "tray_models": []
+  },
+  "during": {
+    "vram_used_mb": 11336.0,
+    "boxes": [
+      "paddock-20261210-003205-hardkill"
+    ],
+    "private_server": true,
+    "lock_free": false,
+    "harness_alive": true
+  },
+  "gone_after_s": {
+    "sandbox container": 0.9,
+    "private model server": 0.9,
+    "model's GPU memory": 0.0,
+    "GPU lock": 0.0
+  },
+  "after": {
+    "vram_used_mb": 862.0,
+    "boxes": [],
+    "private_server": false,
+    "tray_models": []
+  },
+  "wait_before_kill_s": 10.0,
+  "limit_s": 90.0
+}

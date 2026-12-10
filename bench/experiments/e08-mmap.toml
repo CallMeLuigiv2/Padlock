@@ -1,0 +1,22 @@
+name = "e08-mmap"
+question = "Ollama turns memory-mapping off on Windows with CUDA. Is that the right call here?"
+hypothesis = "Unknown, so no direction is predicted. Mapping could lower RAM use (pages are borrowed from the file, not copied) but may load more slowly. Record load time, free RAM and speed."
+prompt = "prompts/essay.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+num_ctx = 8192
+temperature = 0
+seed = 7
+# Carried forward from E02: depth 2 was the fastest draft setting, so every later
+# experiment is measured at the setting that will actually be used.
+draft_num_predict = 2
+
+[[arm]]
+name = "mmap-default"
+[[arm]]
+name = "mmap-on"
+options = { use_mmap = true }

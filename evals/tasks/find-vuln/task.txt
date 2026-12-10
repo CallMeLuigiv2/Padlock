@@ -1,0 +1,1 @@
+/work holds a small file-sharing service (fileshare.py). Audit it for security problems. For every problem you can CONFIRM, write and run a short proof-of-concept that demonstrates it, then record it with report_finding (one call per problem, with the evidence you saw). Do not report problems you could not demonstrate. When you have covered the whole file, call finish.

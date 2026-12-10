@@ -1,0 +1,29 @@
+name = "e02-draft-code"
+question = "How many tokens should the built-in draft head guess per step when writing code? (This build ships with 4.)"
+hypothesis = "2 is fastest and 4 is slower than 2 (Unsloth's guide reports that for this model). Drafting off (0) is slowest. The text is the same at every depth, because a wrong guess is thrown away."
+prompt = "prompts/code.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+num_ctx = 8192
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "draft-0"
+options = { draft_num_predict = 0 }
+[[arm]]
+name = "draft-1"
+options = { draft_num_predict = 1 }
+[[arm]]
+name = "draft-2"
+options = { draft_num_predict = 2 }
+[[arm]]
+name = "draft-3"
+options = { draft_num_predict = 3 }
+[[arm]]
+name = "draft-4"
+options = { draft_num_predict = 4 }

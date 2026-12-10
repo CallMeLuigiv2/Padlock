@@ -1,0 +1,1 @@
+/work/access.log is a web server log with one request per line. Which client IP address made the most requests that were answered with status 500, and how many such requests did it make? Work it out with commands, do not guess. Then call finish, and put the answer in the summary in exactly this form: ip=<address> count=<number>

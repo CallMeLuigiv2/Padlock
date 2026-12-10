@@ -1,0 +1,26 @@
+name = "e06-kv-type"
+question = "Does storing the attention cache in 8 or 4 bits instead of 16 make room for more of the model on the GPU?"
+hypothesis = "Barely. The cache is small for this model (about 800 MiB at 32,768 tokens), so halving it frees about one layer's worth. Expect no measurable speed change; if so, keep the default and skip the precision risk."
+prompt = "prompts/essay.txt"
+trials = 6
+num_predict = 256
+think = false
+order = "abba"
+
+[base]
+num_ctx = 32768
+temperature = 0
+seed = 7
+# Carried forward from E02: depth 2 was the fastest draft setting, so every later
+# experiment is measured at the setting that will actually be used.
+draft_num_predict = 2
+
+[[arm]]
+name = "kv-f16"
+env = { OLLAMA_KV_CACHE_TYPE = "f16" }
+[[arm]]
+name = "kv-q8_0"
+env = { OLLAMA_KV_CACHE_TYPE = "q8_0" }
+[[arm]]
+name = "kv-q4_0"
+env = { OLLAMA_KV_CACHE_TYPE = "q4_0" }

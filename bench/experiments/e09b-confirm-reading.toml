@@ -1,0 +1,26 @@
+name = "e09b-confirm-reading"
+question = "Confirmation, with the PC left completely alone: how much faster does the chosen setting READ a long prompt than what Ollama ships? And does the draft depth change reading speed at all?"
+hypothesis = "Batch 2,048 reads about 1.9 times as fast as the shipped 512 (E07). Draft depth does not change reading speed: the shipped arm and the draft-2 arm read equally fast. (E03 read at about 540 tokens per second and E07 at about 1,010 with the same batch size; they differed in draft depth, so this arm pair tests whether that was the reason.)"
+prompt = "prompts/long.txt"
+cache_bust = true
+num_predict = 32
+trials = 8
+think = false
+order = "abba"
+
+[base]
+num_ctx = 32768
+temperature = 0
+seed = 7
+
+[[arm]]
+name = "shipped"
+[[arm]]
+name = "draft-2"
+options = { draft_num_predict = 2 }
+[[arm]]
+name = "draft-2-batch-1024"
+options = { draft_num_predict = 2, num_batch = 1024 }
+[[arm]]
+name = "draft-2-batch-2048"
+options = { draft_num_predict = 2, num_batch = 2048 }

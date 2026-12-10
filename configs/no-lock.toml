@@ -1,0 +1,12 @@
+# Run without the shared GPU lock, and so without starting WSL for it.
+#
+# The lock (`/tmp/gpu.lock` inside the Ubuntu WSL distro) exists for the time
+# when a second agent runs GPU jobs on this PC. Use this file only while
+# nothing else uses the GPU. The harness still refuses to start when the GPU
+# is already busy, but it cannot stop a job that begins in the middle of a run.
+#
+#   python -m paddock --config configs/no-lock.toml doctor
+#   python -m paddock --config configs/no-lock.toml run --task "..."
+
+[guard]
+use_gpu_lock = false

@@ -1,0 +1,14 @@
+# The fast settings from docs/LAB-NOTEBOOK.md.
+#
+# Since 2026-12-10 these ARE the harness's defaults (paddock/config.py), so
+# this file changes nothing any more. It is kept because the notebook and old
+# commands name it. The task evals that had to clear the two settings ran that
+# night: 12 of 12 attempts solved with them, 12 of 12 with the settings the
+# model ships with (notebook, E13).
+#
+# To go back to what the model ships with:
+#
+#   python -m paddock --config configs/shipped.toml run ...
+[model.options]
+draft_num_predict = 2     # E09a: writes faster than the shipped depth 4 at 32,768 context
+num_batch = 1024          # E07, E09: reads 40% faster than the shipped 512; costs about 2% of writing speed and 300 MB of RAM
