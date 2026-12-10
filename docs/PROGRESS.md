@@ -31,9 +31,17 @@ refuses to load the model unless there is room. The owner set a fixed
 
 ## Decisions that are yours
 
-1. **The name.** The repository is called Padlock. The program, its commands
-   and its folders still say `paddock`, my working name. Renaming them is
-   one commit; say so if you want it.
+Decided on 2026-12-10: **the name** (the repository is Padlock; the program
+and its commands stay `paddock`, because a rename would touch the package,
+the container and image names and every command in the documents, and
+could not be shown to break nothing without new runs on the model) and
+**the crash dumps** (the ten `llama-server.exe.*.dmp` files of 2026-12-09,
+2.6 GB, deleted on the owner's say).
+
+Still open:
+
+1. **A licence.** The repository has none, so nobody else may reuse the
+   code. Your other public repositories have none either.
 2. **Prompt cache off for `run` as well.** It is off in `chat`. For `run` it
    is one line (`configs/no-prompt-cache.toml` has it). I recommend it: the
    cache cost 3 GB of RAM in the one long run of the night and cannot pay
@@ -42,14 +50,9 @@ refuses to load the model unless there is room. The owner set a fixed
 3. **Fewer context checkpoints.** The model server keeps up to 32 snapshots
    per conversation, about 2 GB of RAM. There is a switch. What they buy was
    not measured (notebook, E12).
-4. **A licence.** The repository has none, so nobody else may reuse the
-   code. Your other public repositories have none either.
-5. **The raw logs.** Run folders (`runs/`) and model server logs are not in
+4. **The raw logs.** Run folders (`runs/`) and model server logs are not in
    the repository. The notebook quotes from them. They can be added after a
    look at what they hold about the PC.
-6. **Crash dumps.** `%LOCALAPPDATA%\CrashDumps` holds ten
-   `llama-server.exe.*.dmp` files, 2.6 GB together, from 2026-12-09. Safe
-   to delete. They are the evidence for E11 and the folder is yours.
 
 ## What is done
 
@@ -135,8 +138,8 @@ E14 ran on the code BEFORE these fixes.
   `/tmp/gpu.lock` was taken and released, never deleted. A test lock file,
   `/tmp/paddock-ctrlc-probe.lock`, is left there. The Linux file cache of
   the WSL virtual machine was dropped once, which changes no setting.
-- **Crash dumps**: see decision 6. Written by Windows, caused by my runs of
-  2026-12-09.
+- **Crash dumps**: ten files, 2.6 GB, written by Windows on 2026-12-09
+  because of my runs. Deleted by me on 2026-12-10 on the owner's say.
 - **Restore points**: deleted by Windows on 2026-12-09 at 20:10:12 under
   memory pressure from my runs. Not recoverable.
 - **Claude's memory notes**: files about this project.

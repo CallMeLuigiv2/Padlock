@@ -15,8 +15,8 @@ Built for one setup: `orcarouter/Qwen4-35B-A3B-abliterated:mix-31g` on a Ryzen
 9 5900X, 32 GB RAM, RTX 4070 12 GB, Windows 11 with Docker Desktop. It has
 not been run anywhere else.
 
-The program, its commands and its folders still use the working name
-`paddock` (`python -m paddock ...`).
+The repository is called Padlock. The program and its commands are named
+`paddock` (`python -m paddock ...`), the name it was built under.
 
 Two halves:
 

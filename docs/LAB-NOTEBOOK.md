@@ -885,8 +885,11 @@ data, and a new try only starts once the memory of the failed one is back.
 
 **A side effect to know about.** Windows wrote a 248 MB crash dump for each
 crash into `%LOCALAPPDATA%\CrashDumps`. It keeps the newest ten, so 2.6 GB (2,477 MiB) of
-`llama-server.exe.*.dmp` files are there now. They are safe to delete. I left
-them because they are the evidence for E11 and they are in your folder.
+`llama-server.exe.*.dmp` files were there. They were the evidence for E11,
+so I left them until the owner decided. On 2026-12-10 he said to remove
+them and I deleted the ten files. The numbers E11 takes from them were
+recomputed by another model while the files existed (review B). They
+cannot be recomputed again.
 
 ---
 
