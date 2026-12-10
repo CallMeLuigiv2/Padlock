@@ -1,0 +1,14 @@
+03:24:25  child pid 31308
+03:24:26  sent Ctrl+C number 1 (during the work)
+03:24:27  sent Ctrl+C number 2 (during 'save changes')
+03:24:29  ok    exit code 0
+03:24:29  ok    the first Ctrl+C is answered at once
+03:24:29  ok    the second Ctrl+C is answered
+03:24:29  ok    the step it landed in was finished
+03:24:29  ok    the run ended as a Ctrl+C
+03:24:29  ok    no clean-up problem
+03:24:29  ok    the lock was released last
+03:24:29  ok    Ctrl+C works again afterwards
+03:24:29  ok    no traceback
+03:24:29  child exit code 0; the driver itself saw 2 Ctrl+C
+03:24:29  done: all as expected

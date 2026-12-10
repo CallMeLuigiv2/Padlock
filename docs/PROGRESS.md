@@ -1,6 +1,6 @@
 # Progress: where this stands and where to pick it up
 
-Last updated 2026-12-10, about 02:45.
+Last updated 2026-12-10, about 03:30.
 
 ## Read this first
 
@@ -55,8 +55,8 @@ refuses to load the model unless there is room. The owner set a fixed
 
 | Piece | State | How it was checked |
 |---|---|---|
-| Agent loop, six tools, budgets, context management | built | 219 unit tests (`python -m pytest tests -q -p no:asyncio`) |
-| Chat mode: conversation loop, key-by-key console, idle hand-back of the GPU, session end before the box ends | built on 2026-12-10 | unit tests; 24 checks on a real console; two sessions on the real model (E14) |
+| Agent loop, six tools, budgets, context management | built | 236 unit tests (`python -m pytest tests -q -p no:asyncio`) |
+| Chat mode: conversation loop, key-by-key console, idle hand-back of the GPU, session end before the box ends | built on 2026-12-10 | unit tests; 24 key checks and a two-Ctrl+C probe on a real console; two sessions on the real model (E14) |
 | Sandbox (Docker, no network, no host folders, ceilings) | built | 33 of 33 attacks contained; control: 9 of 9 weaknesses detected on an unlocked box. Both run again on 2026-12-10 after the last change to `sandbox.py` |
 | Nothing left when the harness is killed | built | `python bench/hardkill.py` (E10), `--box-only` (E10b), and the lock helper alone (E14) |
 | Getting changes out without trusting them | built | attack test `export-survives-sabotage` |
@@ -81,14 +81,18 @@ that says it is right. Reports are in `docs/reviews/`.
 | E | Sonnet | chat mode, first version | 0 critical, 0 high, 7 medium, 13 low |
 | F | Haiku | the numbers written on 2026-12-10 before the evals | 1 mismatch (2 tokens), 3 wording notes; corrected |
 | G | Sonnet | the fixes after E | 0 critical, 0 high, 4 medium, 11 low; of E's 20: 12 fixed, 6 partly, 2 not |
-| H | Sonnet | the fixes after G | see below |
-| I | Haiku | the numbers of E12 to E14 | see below |
+| H | Sonnet | the fixes after G | 0 critical, 0 high, 1 medium, 9 low; of G's 15: 12 fixed, 2 partly, 1 written down. It found no order of events with the model on the GPU and the lock free |
+| I | Haiku | the numbers of E12 to E14 | 0 mismatches; 4 wording notes, all taken; 2 numbers are in no file and are marked so |
 
-**Reviews H and I were still running when this page was written.** Until
-their findings are dealt with, the code written after review G (the Ctrl+C
-change, the last compaction stage, the check before every message) has been
-checked by tests, by the real-console probes and by two real sessions, and
-by no other model.
+**The fixes made after review H have been checked by no other model.**
+They are: comparing model names the way Ollama lists them (the medium
+finding), holding Ctrl+C from the first line of its own answer, naming
+each clean-up step on the screen, exit code 2 for a session that never
+began, and a wait for the GPU lock that Ctrl+C can end. What checked them:
+17 new unit tests (`tests/test_review_h.py`), each fix broken again in a
+copy to see its test fail (14 of 14), and two probes on a real console
+with no model (notebook, E14, Result 4). The real-model Ctrl+C session of
+E14 ran on the code BEFORE these fixes.
 
 ## What is not done
 
@@ -99,11 +103,17 @@ by no other model.
    ends (unit tests only).
 3. **A hard kill of a chat session.** Same tear-down code as a run, which
    was killed for real (E10). Not shown separately.
-4. **A second Ctrl+C during the clean-up, on a real console.** Unit tests
-   only.
-5. **Harder eval tasks.** Both settings solved everything, so the evals
+4. **A Ctrl+C session on the real model with the newest code.** The
+   second Ctrl+C during the clean-up was seen on a real console with a
+   stand-in model (E14, Result 4). `bench/realconsole/chat/driver.py ctrlc`
+   is the real-model version; it loads the model.
+5. **The keyboard reader inside Windows Terminal.** It was tested on the
+   classic console, in a window nobody could see. If an arrow key or an
+   accented letter misbehaves in your terminal, that is where to look
+   (`DESIGN.md`, 7.6 and 7.10).
+6. **Harder eval tasks.** Both settings solved everything, so the evals
    cannot show a small loss (E13).
-6. **The two memory questions** under "Decisions that are yours" (2 and 3).
+7. **The two memory questions** under "Decisions that are yours" (2 and 3).
 
 ## Order to resume in
 
@@ -113,8 +123,7 @@ by no other model.
 2. `python -m paddock chat` (or `--project C:\path\to\a\project`). Enter
    sends, Ctrl+J is a line break, Esc stops the model's turn, `/exit` or
    Ctrl+C ends the session.
-3. Deal with what reviews H and I found.
-4. Items under "What is not done", in that order.
+3. Items under "What is not done", in that order.
 
 ## What I changed outside this folder
 

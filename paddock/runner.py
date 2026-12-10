@@ -100,6 +100,23 @@ def models_in_tray(cfg: Config) -> list[str] | None:
         return None
 
 
+def full_model_name(name: str) -> str:
+    """A model's name the way Ollama lists it: `qwen3` is listed as `qwen3:latest`, in lower or upper case."""
+    name = name.strip().lower()
+    return name if ":" in name.rsplit("/", 1)[-1] else name + ":latest"
+
+
+def is_model(entry: dict[str, Any], wanted: str) -> bool:
+    """Is this entry of the server's list of loaded models the model `wanted`?
+
+    Compared the way Ollama names models, not letter for letter: with a plain
+    `==`, a config that says `qwen3` never found its own model in the list and
+    every chat message was refused (review H, F1).
+    """
+    want = full_model_name(wanted)
+    return any(full_model_name(str(entry.get(key) or "")) == want for key in ("name", "model"))
+
+
 def refuse_if_gpu_in_use(cfg: Config) -> None:
     loaded = models_in_tray(cfg)
     if loaded is None:
@@ -108,7 +125,8 @@ def refuse_if_gpu_in_use(cfg: Config) -> None:
         return                             # your Ollama is not running: nothing of yours to disturb
     # With our own server ANY loaded model means the GPU is in use and ours would
     # not fit beside it. Without it, only a different model is a conflict.
-    busy = loaded if cfg.model.own_server else [n for n in loaded if n != cfg.model.model]
+    ours = full_model_name(cfg.model.model)
+    busy = loaded if cfg.model.own_server else [n for n in loaded if full_model_name(n) != ours]
     if busy and cfg.guard.refuse_if_other_model_loaded:
         raise PreflightError(f"a model is already loaded in your Ollama: {busy}. Not touching it.")
 
@@ -306,6 +324,9 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
     gpu_touched = False           # only wait for the GPU to empty if this run put something on it
     vram_baseline: float | None = facts["host_before"].get("vram_used_mb")
     interrupted: BaseException | None = None
+    ctrl_c_before: Any = None          # what the tear-down puts back when it is done
+    ctrl_c_pressed: list[float] = []   # presses that arrived while Ctrl+C was held
+    ctrl_c_held = False
     say = print if echo else (lambda *a, **k: None)
 
     def fail(reason: str) -> None:
@@ -431,7 +452,7 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
                 """Asked before every message. True also when the server cannot be asked: the
                 message that follows then fails by itself and ends the session in the usual way."""
                 try:
-                    return any(m.get("name") == cfg.model.model for m in backend.loaded())
+                    return any(is_model(m, cfg.model.model) for m in backend.loaded())
                 except BackendError:
                     return True
 
@@ -443,7 +464,7 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
                 """
                 nonlocal gpu_touched, vram_baseline
                 try:
-                    still_there = any(m.get("name") == cfg.model.model for m in backend.loaded())
+                    still_there = any(is_model(m, cfg.model.model) for m in backend.loaded())
                 except BackendError:
                     still_there = False
                 if still_there and (lock is None or lock.held()):
@@ -482,13 +503,19 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
             except Exception as exc:  # noqa: BLE001 - a broken check is a failed check, not a lost run
                 check = {"pass": False, "detail": f"the check itself crashed: {type(exc).__name__}: {exc}"[:300]}
     except KeyboardInterrupt as exc:
+        # Held from the first statement on. A second press while the lines
+        # below are printed would otherwise leave this block as an exception,
+        # and the person would get a traceback after the tear-down (review H).
+        ctrl_c_before, ctrl_c_pressed = _hold_ctrl_c()
+        ctrl_c_held = True
         interrupted = exc
         abort.set()
         fail("aborted: Ctrl+C")
-        # Said at once. A tear-down that prints nothing for a minute looks
-        # like a hang, and a person who thinks so presses Ctrl+C again.
-        say("\nCtrl+C: stopping. The changes are saved and everything is cleaned up first, which can take "
-            "a minute. Pressing it again changes nothing.")
+        # Said at once. A tear-down that prints nothing looks like a hang, and
+        # a person who thinks so presses Ctrl+C again.
+        say("\nCtrl+C: stopping. The changes are saved and everything is cleaned up first. That usually takes "
+            "seconds. It can take up to about ten minutes if the sandbox does not answer.\n"
+            "Pressing Ctrl+C again changes nothing. Closing the window ends it at once and loses the changes.")
     except LoadStopped as exc:
         fail(f"aborted: {watchdog.reason if watchdog and watchdog.reason else 'stopped'} ({exc})")
     except (GpuBusy, GpuLockError, SandboxError, BackendError, PreflightError) as exc:
@@ -507,11 +534,19 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
         # person's changes. The press is noted and acted on after the last
         # step. Every step has a time limit of its own, and closing the window
         # still ends everything at once (winjob.py, the box reaper).
-        ctrl_c_before, ctrl_c_pressed = _hold_ctrl_c()
+        if not ctrl_c_held:
+            ctrl_c_before, ctrl_c_pressed = _hold_ctrl_c()
         problems: list[str] = []
+        answered = 0                  # how many of the held presses the screen has answered
 
-        def step(name: str, action: Callable[[], Any]) -> Any:
-            nonlocal interrupted
+        def step(name: str, action: Callable[[], Any], show: bool = True) -> Any:
+            """One step of the tear-down. Its name is printed first, so that a slow step does not look like a hang."""
+            nonlocal interrupted, answered
+            if len(ctrl_c_pressed) > answered:
+                answered = len(ctrl_c_pressed)
+                say("  Ctrl+C seen. The clean-up goes on; it is not stuck.")
+            if show:
+                say(f"  clean-up: {name} ...")
             try:
                 return action()
             except BaseException as exc:  # noqa: BLE001
@@ -542,7 +577,7 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
         if watchdog:
             # Stopped only now, so its record covers the whole tear-down, and
             # before the lock goes (a released lock would look like a lost one).
-            step("stop watchdog", watchdog.stop)
+            step("stop watchdog", watchdog.stop, show=False)
         gpu: dict[str, Any] = {}
         if gpu_touched:
             gpu = step("wait for GPU", lambda: wait_for_gpu_to_empty(vram_baseline)) or {}
@@ -563,8 +598,8 @@ def run_task(cfg: Config, task: str, project: Path | None = None, label: str = "
             "turns": result.turns,
         }
         step("write summary", lambda: (run_dir / "summary.json").write_text(
-            json.dumps(summary, indent=2), encoding="utf-8"))
-        step("close log", log.close)
+            json.dumps(summary, indent=2), encoding="utf-8"), show=False)
+        step("close log", log.close, show=False)
         _restore_ctrl_c(ctrl_c_before)
         if ctrl_c_pressed and interrupted is None:
             interrupted = KeyboardInterrupt()

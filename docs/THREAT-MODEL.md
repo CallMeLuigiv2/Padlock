@@ -286,7 +286,7 @@ load. The watchdog runs the whole time.
 | The box's own lifetime | run limit + 15 minutes | 12 hours | The box ends by itself after 12 hours, files included, so a session stops taking messages once less than one message's time limit plus ten minutes is left, and tears down in order. If the harness is killed together with its helper process, a box can be left for up to 12 hours (it holds up to 2 GB of RAM, no network). The next run or chat removes it and `doctor` lists it |
 | Your words | the task, in `summary.json` | every message, in `transcript.jsonl` | Do not type a password or a key into a chat. It goes to the model and into the log |
 | Stopping | STOP file, Ctrl+C | the same two, plus Esc (one turn) and `/exit` | Esc ends a turn, not the session. Ctrl+C and the STOP file end the session with the full tear-down. See "Ctrl+C" below |
-| The server's prompt cache | on | off | In a chat every `/clear` and every cut of the history would put about 3 GB of RAM into that cache, on a PC where 3,000 MB free is the watchdog's limit (notebook, E12) |
+| The server's prompt cache | on | off (with the harness's own server, the default; your own Ollama is left as it is) | In a chat every `/clear` and every cut of the history would put about 3 GB of RAM into that cache, on a PC where 3,000 MB free is the watchdog's limit (notebook, E12) |
 | Is the model still loaded? | loaded once, used, unloaded | asked before every message | With `own_server = false` your own Ollama drops the model by its timer. Without the question, the next message would load 22 GB with no memory check |
 
 **The model can talk to you.** This is the one new path, and no wall covers
@@ -311,9 +311,12 @@ first version. Nothing was harmed, because no second agent was running. Now
 the lock helper, the `docker` commands (one of which saves your changes at
 the end) and the `nvidia-smi` that looks whether the GPU is empty are
 started out of reach of the console's Ctrl+C, the harness says at once that
-it is stopping and saving, and a second Ctrl+C during the tear-down is
-ignored. A hard kill is unchanged: Windows ends the helpers with the
-harness, and the same probe saw the lock free 0.1 s after one.
+it is stopping and saving, and a second Ctrl+C during the tear-down
+interrupts nothing (it is noted, and it stops a campaign of runs after the
+clean-up). The clean-up nearly always takes seconds. Its time limits add
+up to about ten minutes if the box does not answer. A hard kill is
+unchanged: Windows ends the helpers with the harness, and the same probe
+saw the lock free 0.1 s after one.
 
 **Loading the model again after an idle unload** goes through the checks a
 start makes about the GPU and memory: the GPU lock (taken again if it was

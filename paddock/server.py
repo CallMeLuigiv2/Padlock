@@ -61,8 +61,13 @@ class PrivateServer:
                "OLLAMA_NO_CLOUD": "1",       # no remote inference, no web search
                "OLLAMA_DEBUG": "1"}          # the log then shows the GPU/CPU split in detail
         self._log = open(self.log_path, "ab")
+        # ON PURPOSE without the flags the other helper programs get (winjob.py,
+        # NO_CTRL_C): the server stays within reach of the console's Ctrl+C. It
+        # then leaves the GPU at once, by itself. With the flag, a Ctrl+C while
+        # the harness waits for the model's first word would seem dead: a
+        # blocked socket read is not woken by Ctrl+C on Windows (review G).
         self._proc = subprocess.Popen(["ollama", "serve"], env=env, stdout=self._log, stderr=subprocess.STDOUT,
-                                      stdin=subprocess.DEVNULL)
+                                      stdin=subprocess.DEVNULL, creationflags=0)
         # If this harness is killed from outside, Windows kills the server too
         # (and the model runner it started), so the GPU is never left occupied.
         try:

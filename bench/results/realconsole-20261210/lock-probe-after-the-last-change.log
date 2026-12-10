@@ -1,0 +1,11 @@
+03:24:29  test lock file /tmp/paddock-ctrlc-probe.lock; the helper's creation flags are the harness's own (gpulock.py)
+03:24:29  [Ctrl+C] taken: held()=True  free for others=False
+03:24:32  [Ctrl+C] 3 s after it: this process saw Ctrl+C=True, Ctrl+Break=[]  held()=True  free for others=False
+03:24:33  [Ctrl+C] release() took 0.00 s; free for others=True
+03:24:33  [Ctrl+Break] taken: held()=True  free for others=False
+03:24:36  [Ctrl+Break] 3 s after it: this process saw Ctrl+C=False, Ctrl+Break=[1]  held()=True  free for others=False
+03:24:36  [Ctrl+Break] release() took 0.02 s; free for others=True
+03:24:36  [hard kill] the holder says 'LOCKED'; free for others=False
+03:24:37  [hard kill] free for others 0.1 s after the kill: True
+03:24:37  [hard kill] hold_lock.sh processes still alive inside WSL: []
+03:24:37  done

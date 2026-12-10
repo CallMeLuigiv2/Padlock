@@ -22,6 +22,7 @@ Start-Process python -ArgumentList '"bench\realconsole\keys\driver.py"' -WindowS
 | `keys/driver2.py` (with `child2.py`) | nothing | accented letters, an emoji, pasted shell lines that end in `\`, a path that ends in `\`, Windows line ends, an escape character inside a paste. 10 checks | `keys/results2.jsonl` |
 | `lock/probe2.py` | WSL (Ubuntu) | the GPU lock helper, on a test lock file: it must survive Ctrl+C and Ctrl+Break, and must die with a harness that is killed outright | `lock/probe2.log` |
 | `lock/probe.py` | WSL (Ubuntu) | the probe that found the fault (notebook, E14): five ways to start the helper. It no longer shows the fault, because the harness now starts the helper with the flags that fix it | `lock/probe.log` |
+| `ctrlc/probe.py` | nothing | the harness's own `run_task` with a stand-in model, lock and box: one Ctrl+C during the work, a second one during the clean-up. The clean-up must finish, say that it saw the second press, and release the lock last | `ctrlc/probe.log`, `ctrlc/child-output.txt` |
 | `chat/driver.py session` | **the model**, Docker, WSL | a whole chat session: two messages, an idle unload that hands the GPU back, a reload, Esc, `/diff`, `/clear`, `/exit` | `chat/session/` |
 | `chat/driver.py ctrlc` | **the model**, Docker, WSL | Ctrl+C in the middle of an answer: the GPU lock must stay taken until the GPU is empty | `chat/ctrlc/` |
 

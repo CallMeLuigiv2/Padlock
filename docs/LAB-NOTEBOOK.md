@@ -1269,12 +1269,32 @@ a driver program into a console nobody could see, the model for real):
 | Esc while the model wrote | prompt back in 0.3 s; the next message was answered |
 | `/diff`, `/clear`, a message in the new conversation, `/exit` | all as expected; exit code 0, `chat_ended`, no clean-up problem, GPU back at 855 MiB |
 
+**Result 4: a second Ctrl+C during the clean-up**
+(`bench/realconsole/ctrlc/probe.py`). After review H the tear-down was
+changed once more: a Ctrl+C that arrives while it runs is noted, not
+delivered. This probe is the check of that on a real console. The console,
+the two Ctrl+C events and the harness's whole `run_task` are real. The
+lock, the model server, the model and the box are the stand-ins of the unit
+tests, and "save the changes" is made to take three seconds so that the
+second Ctrl+C lands inside it. No model is loaded.
+
+| Check | Seen |
+|---|---|
+| First Ctrl+C, during the work | answered at once: "Ctrl+C: stopping. The changes are saved ..." |
+| Second Ctrl+C, 0.7 s into "save changes" | the step finished; then "Ctrl+C seen. The clean-up goes on; it is not stuck." |
+| The rest of the tear-down | every step ran, the lock was released last, no clean-up problem |
+| Afterwards | exit code 0, no traceback, Ctrl+C works as before |
+
+The lock probe of Result 2 was run again after the same change, with the
+same outcome.
+
 **What this does not show.**
 
-- Each arm ran once (the "as it was" arm twice). The result is not a
-  matter of timing, so I did not repeat it.
-- A second Ctrl+C during the tear-down is now ignored. That is covered by a
-  unit test, not by a run on a real console.
+- Each arm ran once (the "as it was" arm twice, the final lock probe three
+  times). The result is not a matter of timing, so I did not repeat it.
+- The real session of Result 3 ran on the code as it was BEFORE the change
+  of Result 4. With the real model, the newer code has only Result 4 and
+  the unit tests behind it.
 - Closing the console window was not tried. Windows then ends every
   program of the console within seconds, the harness included, and nothing
   is saved. That was so before and is so now.
@@ -1295,7 +1315,7 @@ a driver program into a console nobody could see, the model for real):
 | GPU memory kept free | 1,024 MiB | 256 MiB (+5%) | 1,024 MiB | E05: at 256 the GPU memory meter breaks |
 | Cache precision | 16-bit | 4-bit (+11%) | 16-bit | E06: lossy, and nothing here can prove it harmless |
 | Memory mapping | off | no difference | off | E08: on leaves 6,100 MB less free RAM |
-| Server's prompt cache | on, up to 8,192 MiB of RAM | | **off in `chat`**, on in `run` (off with `configs/no-prompt-cache.toml`) | E11, E12: every cut of the history puts about 3 GB of RAM there, and the harness never goes back to what it cut |
+| Server's prompt cache | on, up to 8,192 MiB of RAM | | **off in `chat`** (with the harness's own server, the default), on in `run` (off with `configs/no-prompt-cache.toml`) | E11, E12: every cut of the history puts about 3 GB of RAM there, and the harness never goes back to what it cut |
 | Context checkpoints | 32 | | 32 (not touched) | E12: up to 2,289 MiB of RAM per conversation. There is a switch; what the checkpoints buy was not measured |
 
 The rule from E02b stands: a setting that changes the model's output is only
@@ -1428,6 +1448,7 @@ in `docs/reviews/`.
 | E, chat mode | Claude Sonnet | read the new code, ran three experiments of its own and nine mutations | 0 critical, 0 high, 7 medium, 13 low |
 | F, the numbers of 2026-12-10 before the evals | Claude Haiku | recomputed E02c, E09b, E10 and E11's new numbers from the raw files | about 69 matched; 1 did not (a prompt size, off by 2 tokens); 3 wording notes |
 | G, the fixes after E | Claude Sonnet | checked each of E's findings, ran 4,000 random histories through the new cutting rule, six whole-session scenarios and twenty mutations | of E's 20: 12 fixed, 6 partly, 2 not; 15 new findings (4 medium, 11 low) |
+| H, the fixes after G | Claude Sonnet | checked each of G's findings, ran 57 mutations of the new code, 4,000 random histories and its own whole-session probes | of G's 15: 12 fixed, 2 partly, 1 written down; 10 new findings (1 medium, 9 low) |
 | I, the numbers of E12 to E14 | Claude Haiku | recomputed every number of E13 and E14 and the new parts of E12 and "Load crashes" | 0 mismatches; 4 wording notes, all taken; 2 numbers that are in no file |
 
 What review B changed in this notebook: the method section claimed every arm
@@ -1477,3 +1498,22 @@ again with no memory check; a second Ctrl+C during the tear-down killed
 the step that saves the changes; and this notebook said the prompt cache
 was off in a chat before the code did it. Fixed, with tests
 (`tests/test_review_g.py`).
+
+What review H changed: a model name without a tag (`qwen3`, which Ollama
+lists as `qwen3:latest`) made the new question "is the model still
+there?" answer no for ever, so every chat message was refused (the one
+medium finding; the model used here has a tag, so it did not show); a
+second Ctrl+C that arrived while the first was being answered came out as
+a traceback; the screen promised "a minute" for a clean-up whose time
+limits add up to ten; Ctrl+C while the model was still loading counted as
+a session that ended well; a wait for the GPU lock with no time limit could
+not be ended by Ctrl+C. Fixed, with tests (`tests/test_review_h.py`), and
+each fix was broken again in a copy to see that its test fails (14 of 14).
+Written down and not changed: `/exit now` goes to the model (the screen
+now says so), and what the keyboard reader does when the console cannot
+say what a key was (`DESIGN.md`, 7.10).
+
+Review H found no order of events in which the model is on the GPU while
+the lock is free. The rounds for chat mode went 7 medium, then 4, then 1.
+**The fixes made after review H have been checked by tests, by the probes
+of E14 and by no other model.**

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from .config import GuardConfig
@@ -65,9 +66,14 @@ class GpuLock:
         assert stdout is not None
         reader = threading.Thread(target=lambda: answer.append(stdout.readline()), daemon=True)
         wait = self.cfg.gpu_lock_wait_s
+        ends = None if wait < 0 else time.monotonic() + wait + 60
         try:
             reader.start()
-            reader.join(None if wait < 0 else wait + 60)
+            # In short slices, not one long join: on Windows a join without a
+            # time limit is not woken by Ctrl+C, and with gpu_lock_wait_s = -1
+            # the wait lasts as long as the other job holds the lock.
+            while reader.is_alive() and (ends is None or time.monotonic() < ends):
+                reader.join(0.2)
         except BaseException:
             self.release()
             raise

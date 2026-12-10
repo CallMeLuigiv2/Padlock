@@ -33,6 +33,8 @@ JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 # the closing of the window away from it too; it is used for the two
 # helpers that live as long as the run (the lock helper, the box reaper)
 # and not for the short ones, where a new console per call would cost time.
+#
+# The private model server gets NEITHER flag, on purpose (server.py says why).
 NO_CTRL_C: int = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
 OWN_CONSOLE: int = NO_CTRL_C | getattr(subprocess, "CREATE_NO_WINDOW", 0)
 

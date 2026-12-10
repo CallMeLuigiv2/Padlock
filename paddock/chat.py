@@ -145,9 +145,12 @@ def compact_chat(messages: list[dict[str, Any]], asked: list[dict[str, Any]], ta
 
     Stage 1  replace old tool outputs with a one-line stub        (as in `compact`)
     Stage 2  drop the model's old thinking                        (as in `compact`)
-    Stage 3  delete the oldest whole exchanges, never the current one
+    Stage 3  delete the oldest whole exchanges, never the current one, never a recent one
     Stage 4  delete the oldest whole steps of the CURRENT exchange; its request stays
-    Stage 5  (only if still above `hard_chars`) cut the middle out of recent tool outputs
+    Stage 5  delete the older exchanges that stage 3 spared because they are recent
+    Stage 6  (only if still above `hard_chars`) cut the middle out of recent tool outputs
+
+    The numbers 1 to 5 are the ones in docs/DESIGN.md, section 7.3.
 
     `asked` are the request messages themselves (the same objects), which is
     how a request is told from a note the harness added.
@@ -594,6 +597,7 @@ class ChatFront:
         self.console = console or make_console()
         self.show_thinking = show_thinking
         self.idle_unload_s = idle_unload_s
+        self.began = False            # True once the set-up is done and the person can type
 
     def make_loop(self, s: "Session") -> ChatLoop:
         return ChatLoop(s.backend, s.toolbox, s.cfg, s.log, s.abort, s.abort_reason)
@@ -601,6 +605,7 @@ class ChatFront:
     def converse(self, loop: ChatLoop, s: "Session") -> RunResult:
         from .runner import LoadStopped, PreflightError      # here, not at the top: runner is the caller
 
+        self.began = True
         con, result = self.console, loop.result
         loaded = True
         handed_back = False                    # the idle hand-back happened AND was confirmed (for /status)
@@ -661,6 +666,11 @@ class ChatFront:
                 if self._command(command, text, loop, s, state) == "leave":
                     break
                 continue
+            first = text.split()[0].lower().rstrip(",.!?;:") if text.split() else ""
+            if first in COMMANDS:
+                # "/exit now" is a sentence, so it goes to the model. Said out
+                # loud, because the person may have meant the command (review H).
+                con.write(f"(sent to the model as a message. {first} on a line of its own is the command.)\n", "note")
             too_long = loop.too_long(text)
             if too_long:
                 con.write(f"That message was not sent: it is about {too_long} tokens, and one message may be "
@@ -801,6 +811,8 @@ def chat_main(cfg: Config, project: Path | None, label: str = "chat", show_think
               idle_unload_s: float = IDLE_UNLOAD_S) -> int:
     """Exit code: 0 the session ended as asked and cleanly, 1 it ended some other way, 2 it never started.
 
+    "Never started" includes a Ctrl+C or an alarm while the model was still
+    loading: no prompt was ever shown.
     `idle_unload_s` of 0 or less: the model is never unloaded while the session is open.
     """
     from .runner import PreflightError, run_task
@@ -852,7 +864,7 @@ def chat_main(cfg: Config, project: Path | None, label: str = "chat", show_think
         print("CLEAN-UP PROBLEMS (check `python -m paddock doctor`):")
         for line in problems:
             print("  -", visible(str(line)))
-    if result.reason.startswith("setup_failed"):
+    if result.reason.startswith("setup_failed") or not front.began:
         return 2
     # Ctrl+C is one of the ways to leave a chat, so it counts as "ended as asked".
     return 0 if result.reason in ("chat_ended", "session_time_limit", "aborted: Ctrl+C") and not problems else 1

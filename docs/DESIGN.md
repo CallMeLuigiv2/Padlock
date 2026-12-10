@@ -217,8 +217,8 @@ does. `THREAT-MODEL.md` ("Memory") has the evening that taught me this.
 | Setting | Value | Experiment |
 |---|---|---|
 | Context window | 32,768 tokens | E04: costs 10% of writing speed against 8,192; bought for capability |
-| Draft depth | shipped (4); 2 in `configs/tuned.toml` | E02, E09a: 2 writes 36% faster. Not the default until the task evals are run |
-| Batch size | shipped (512); 1,024 in `configs/tuned.toml` | E07, E09: reads 40% faster |
+| Draft depth | 2 (the model ships with 4; `configs/shipped.toml` goes back) | E02, E09a: 2 writes 36% faster. The default since the task evals were run with it and without (E13) |
+| Batch size | 1,024 (the model ships with 512) | E07, E09: reads 40% faster. Cleared by the same evals, together with draft depth |
 | Threads, GPU memory margin, cache precision, memory mapping | shipped | E01, E05, E06, E08: no gain, or a gain that was not worth its risk |
 
 The one idea behind most of these is in the notebook under "The price list":
@@ -281,10 +281,10 @@ A stop (the STOP file, the watchdog) is obeyed between the set-up steps as
 well as inside the loop, so it can take as long as the slowest set-up step
 (copying a project in: up to five minutes) to be acted on.
 
-Every tear-down step runs even if the one before it failed, and even if Ctrl+C
-is pressed again while a step is running. (Between two steps there are a few
-lines of plain code, a window of microseconds, where a second Ctrl+C would
-still skip the rest.) Whatever went wrong is listed in
+Every tear-down step runs even if the one before it failed. Ctrl+C does not
+interrupt the tear-down at all: from its first line on, and from the first
+line of the code that answers a Ctrl+C, a press is only noted (7.5 says what
+happens to it). Whatever went wrong is listed in
 `summary.json` under `teardown_problems`, and `paddock run` prints it and
 exits with an error code. A run that cleaned up badly must not look like a
 clean run.
@@ -482,12 +482,19 @@ tear-down. Three changes (`winjob.py` says which program gets which):
 
 - The helper programs are started so that the console's Ctrl+C does not
   reach them. The harness still gets it, and ends each of them itself, in
-  order. The model server is left as it was: the tear-down after Ctrl+C
-  ends it at once anyway.
+  order. The model server is left as it was, on purpose: it gets the
+  Ctrl+C itself and leaves the GPU at once (858 MiB in use 0.4 s later,
+  E14). If it were shielded too, a Ctrl+C while the harness waits for the
+  model's first word could seem dead.
 - When Ctrl+C arrives, the harness says so on the screen straight away,
-  with the fact that it is saving first.
-- While the tear-down runs, a second Ctrl+C is ignored. Every step of the
-  tear-down has a time limit of its own, and closing the window still ends
+  with the fact that it is saving first, and then names each step of the
+  clean-up as it starts.
+- While the tear-down runs, a second Ctrl+C interrupts nothing. It is
+  noted, answered with one line ("the clean-up goes on; it is not stuck")
+  and, in a campaign of runs, acted on after the last step: the campaign
+  stops. Every step of the tear-down has a time limit of its own. Nearly
+  always the whole of it takes seconds. If the box does not answer, the
+  limits add up to about ten minutes. Closing the window still ends
   everything at once (without saving).
 
 ### 7.6 Reading the keyboard without blocking
@@ -626,7 +633,19 @@ command", because it is more likely a slip than a message.
   restarted in place.
 - A watchdog alarm is acted on within a twentieth of a second while the
   model works or while you type. It waits while `/diff` copies the files out
-  (up to 5 minutes) and while an idle unload is under way (up to 90 seconds).
+  and while an idle unload is under way. Both are short in practice. Their
+  time limits add up to about 8 minutes for `/diff` and about 2 minutes for
+  the unload, if the box or the model server does not answer.
+- `/exit now` or `/quit please` is a sentence, so it goes to the model. The
+  screen says so. Only the word on its own is the command.
+- If the console cannot say what a key was, the reader takes the code 0xE0
+  for the letter `à`. An arrow key would then leave two characters in the
+  message. On the console this was tested on, the console always answered.
+  It was not tested inside Windows Terminal.
+- A model name is compared the way Ollama lists it (`qwen3` is
+  `qwen3:latest`). The first version of the check before every message
+  compared letter for letter and would have refused every message for a
+  name without a tag (review H).
 - A session's log has the size limit of a run's (100 MB). A session that
   reaches it ends.
 
