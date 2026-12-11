@@ -203,3 +203,10 @@ of the project is that the model that wrote something is not the one that
 says it is right. Nine reviews by other models (Claude Sonnet for code and
 documents, Claude Haiku for recomputing the numbers from the raw data) are
 in `docs/reviews/`, and `docs/PROGRESS.md` says what each one found.
+
+## Related repositories
+
+Padlock is the safety net. The rest of the stack lives next to it:
+[Alexandria](https://github.com/CallMeLuigiv2/Alexandria) (handbook and shared research),
+[Tonghe](https://github.com/CallMeLuigiv2/Tonghe) (the inference engine) and
+[Jiansu](https://github.com/CallMeLuigiv2/Jiansu) (the probe that measures and tunes any PC).

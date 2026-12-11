@@ -30,6 +30,16 @@ refuses to load the model unless there is room. The owner set a fixed
 56,000 MB against 26,000 needed). The account is in `THREAT-MODEL.md`
 ("Memory"), the measurements in `LAB-NOTEBOOK.md` (E11).
 
+## The engine program moved out (2026-12-11)
+
+Padlock is the safety net only (the owner's call). The engine work and its
+research now live in their own public repositories:
+[Alexandria](https://github.com/CallMeLuigiv2/Alexandria) (the handbook `PROGRAM.md`,
+shared research, the experiment index),
+[Tonghe](https://github.com/CallMeLuigiv2/Tonghe) (our own engine; research and
+paper notes) and [Jiansu](https://github.com/CallMeLuigiv2/Jiansu) (the probe).
+Padlock keeps E00 to E14 and will talk to Tonghe like any other server.
+
 ## Next: Padlock as a terminal app (the owner's asks, 2026-12-11)
 
 Not started. His asks, in his order:
