@@ -43,6 +43,22 @@ on the PC it runs on**:
 The benchmark app (W6) is the window onto the same probe. A person sees their
 PC's numbers and can share them; an agent reads the JSON.
 
+## Languages (decided by the owner, 2026-12-11)
+
+Code goes where the measurements say time goes:
+
+- **C, C++ and CUDA** for everything on the path of every token: kernels,
+  placement, the expert cache, scheduling, CPU-GPU copies, the server around the
+  engine, and the probe's bandwidth tests (Python cannot measure memory speed).
+  The fork keeps llama.cpp's own languages: C for ggml, C++17 for llama.
+- **Python** for what runs once per request or once per session: starting and
+  stopping the server, the sandbox, the terminal app, the reports. Rewriting
+  these would not change a single tok/s. If the timeline (E15b) ever shows
+  them costing time per token, they move down.
+- **Build speed comes from settings, not from the language.** Build CUDA only
+  for the GPUs that are present (`CMAKE_CUDA_ARCHITECTURES`, `89` for an RTX
+  4070), use Ninja, and use a compiler cache (ccache or sccache).
+
 ## The PC everything is measured on
 
 | Part | What it is | On paper |
