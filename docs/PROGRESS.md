@@ -1,6 +1,7 @@
 # Progress: where this stands and where to pick it up
 
-Last updated 2026-12-10, about 03:30.
+Last updated 2026-12-11 (his asks for a terminal app; see "Next"). The rest
+is as of 2026-12-10, about 03:30.
 
 ## Read this first
 
@@ -28,6 +29,54 @@ refuses to load the model unless there is room. The owner set a fixed
 40,000 MB page file on 2026-12-10, and since then there is room (about
 56,000 MB against 26,000 needed). The account is in `THREAT-MODEL.md`
 ("Memory"), the measurements in `LAB-NOTEBOOK.md` (E11).
+
+## Next: Padlock as a terminal app (the owner's asks, 2026-12-11)
+
+Not started. His asks, in his order:
+
+1. **One command.** Type `padlock` in a terminal and the app opens, the way
+   `claude` opens Claude Code.
+2. **The look of opencode** (a terminal UI).
+3. **Conversations not tied to the project, unless Claude Code ties them.**
+   Claude Code does tie them: it keeps each conversation under the folder it
+   was started in (`~/.claude/projects/<folder>/`), and `--continue` and
+   `/resume` show that folder's conversations. So Padlock does the same.
+4. **Every check and the sandbox start when `padlock` starts.** No more typing
+   `python -m paddock doctor`, starting Docker Desktop by hand, and so on.
+5. **Quality of life for daily work.** The model is a work partner and at times
+   a teacher, not only a tool for breaking and testing his projects.
+
+Proposed plan (mine, waiting on his answers):
+
+- **Phase 1, `padlock` and startup.** A `pyproject.toml` with a `padlock`
+  command, installed once. The package stays `paddock` (his call of
+  2026-12-10); only the typed command is new. On start, one screen ticks
+  through: memory (saying which program to close if RAM is short), Docker
+  Desktop (started if it is not running), the box image (built if missing),
+  the GPU lock, then loading the model. `padlock doctor` stays for when a
+  check fails.
+- **Phase 2, the terminal UI.** Textual (Python), so the harness, its safety
+  code and its tests stay as they are. It also replaces the hand-made
+  keyboard reader that was never tested in Windows Terminal. First, a research
+  pass on opencode's real screens. Then build to screenshots, and a critique by
+  a different model. Every list and scroll gets letter keys and a mouse path,
+  so no arrow keys are needed.
+- **Phase 3, conversations per folder.** Saved, resumable (`padlock -c`,
+  `/resume`), with titles. `padlock` in a folder that is not a project (his
+  home folder, say) is a plain conversation with nothing copied. The first
+  start in a folder asks before copying it into the box.
+- **Phase 4, work partner and teacher.** Modes switched with Tab: Build,
+  Plan (reads, does not change), Teach (worked example on a small toy first,
+  then a question back; does not write his code for him), Attack (the
+  original purpose). Also `@file`, `!command` in the box, a status bar
+  (context used, tokens per second, RAM, GPU lock, box), a key for the
+  thinking level, a `PADLOCK.md` read at start, copying a message, exporting
+  a conversation.
+
+Questions for him: whether `/apply` may copy the box's changes into his real
+folder after he reads `/diff` (today nothing ever reaches his real files);
+and the go-ahead to build, phase by phase. Testing the UI on the real model
+needs his go-ahead for that batch of runs, as before.
 
 ## Decisions that are yours
 
