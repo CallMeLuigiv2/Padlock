@@ -89,9 +89,12 @@ experiment (E15): speed plus the 12 task evals against the current build.
 Needs his OK: installing Strata (it updates itself), about 23 GB of downloads,
 and the model runs.
 
-Questions for him: whether `/apply` may copy the box's changes into his real
-folder after he reads `/diff` (today nothing ever reaches his real files);
-and the go-ahead to build, phase by phase. Testing the UI on the real model
+Decided 2026-12-11: **`/apply` is allowed**, only when he types it, after
+`/diff` has been shown. The model itself can never apply anything. **The
+engine work comes first** (`docs/PROGRAM.md`). The terminal app waits for the
+first engine numbers. Schemas are Mermaid diagrams in `docs/diagrams/`, plus
+one page to pan around. Model runs for the engine experiments: he is asked
+right before the first load. Testing the UI on the real model
 needs his go-ahead for that batch of runs, as before.
 
 ## Decisions that are yours
