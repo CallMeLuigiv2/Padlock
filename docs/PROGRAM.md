@@ -18,6 +18,31 @@ reorders arithmetic and a last digit moves, the difference is shown and
 explained, and the task evals must score the same. A change that loses quality
 is not a speedup. It is a different model.
 
+## Any PC, not only ours
+
+The owner's PC is the first reference machine, not the target. Nothing is
+hard-coded to it. Every setting the engine uses comes from a **profile measured
+on the PC it runs on**:
+
+1. **Probe** (runs first on a new PC, before anything else). It reads the
+   hardware: CPU features, cores, RAM, GPU memory, the PCIe link. It measures
+   the real speeds of RAM, GPU memory and the PCIe link. It reads the model
+   file's header (the method of R05) and works out the speed ceiling and a
+   starting placement for this PC.
+2. **Tune.** Short real runs that search the settings, the way llama.cpp's
+   `scripts/moe-cache-tune.py` searches its two cache settings, but for every
+   setting at once (placement, expert cache size and CPU share, threads,
+   batch, draft depth, context). Each candidate must pass the
+   token-identical check.
+3. **Profile.** Writes `profile.json` (for programs and AI agents) and a
+   plain report (for people). It also writes the configuration that won.
+4. **`AGENTS.md`** tells any AI agent how to read the profile, which settings
+   exist, what each one costs, and how to re-tune after a change (new GPU,
+   more RAM, another model).
+
+The benchmark app (W6) is the window onto the same probe. A person sees their
+PC's numbers and can share them; an agent reads the JSON.
+
 ## The PC everything is measured on
 
 | Part | What it is | On paper |
@@ -141,9 +166,9 @@ speedup.
 | W1 | Research: hardware (R01), MoE offloading papers (R02), engines and their code (R03), the model's architecture (R04), bytes per token from the model file (R05) | R01 to R04 written, being checked by a second model; R05 done, not yet checked |
 | W2 | Measure the PC without the model (E15a), then where the time of one token goes (E15b, loads the model) | waiting on R01 |
 | W3 | Which experts the router picks in real use, and how unevenly (E16, loads the model) | waiting on R03, R04 |
-| W4 | Own server: Padlock starts `llama-server` itself, no Ollama | not started |
-| W5 | Own engine: a fork of llama.cpp with the changes the measurements justify (for example the busiest experts on the GPU, CPU and GPU working at the same time) | waiting on W2, W3 |
-| W6 | A benchmark app with a UI, for us and for anyone with their own PC | not started |
+| W4 | Own server: Padlock starts `llama-server` itself, no Ollama. First use: llama.cpp's own expert cache (`--moe-cache-mib`, `--moe-cache-cpu-share`, merged 2026-10 and 2026-11, confirmed 2026-12-11) on this PC, as E17 | not started |
+| W5 | Own engine: a fork of llama.cpp with the changes the measurements justify. The busiest-experts cache is already upstream, so the fork starts from what E17 shows is still missing (for example CPU and GPU working at the same time, cache behaviour under MTP drafting) | waiting on W2, W3, E17 |
+| W6 | Probe, tune and profile ("Any PC" above), with a benchmark app as its window. It runs first on every new PC | not started |
 | W7 | The terminal app (`padlock`), phases 1 to 4 in `PROGRESS.md` | after the first engine numbers (owner's call, 2026-12-11) |
 | W8 | A paper, if a result turns out to be new. R02 decides whether there is a gap | not started |
 
