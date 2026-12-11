@@ -73,6 +73,22 @@ Proposed plan (mine, waiting on his answers):
   thinking level, a `PADLOCK.md` read at start, copying a message, exporting
   a conversation.
 
+Speed lead he raised the same day: **Strata** (github.com/Niko1221/Strata, MIT,
+a Windows-ready engine for MoE models built on parts of llama.cpp). Checked
+against its README, docs and release notes on 2026-12-11. Its big numbers on
+a 12 GB card come from the **Compact** build (11.49 GB), which fits on the
+card. Its own figures for an RTX 5070 12 GB are 112 tok/s for Compact, 29 for
+Balanced and 27 for Ultra. A community run of an abliterated Ultra on the same
+card got 21. The Ollama build here (30.9 GB) writes at about 44. There is a
+third-party abliterated Compact (`SC117/Qwen4-35B-A3B-abliterated-Strata`, plus
+an 11.5 GB table kept in RAM). Its tricks (a cache of the busiest experts on
+the card, the CPU computing the other experts at the same time, prompt lookup)
+live inside its engine, and Ollama has no switch for them. So trying it means
+a second backend for Padlock through its OpenAI-compatible API, and an
+experiment (E15): speed plus the 12 task evals against the current build.
+Needs his OK: installing Strata (it updates itself), about 23 GB of downloads,
+and the model runs.
+
 Questions for him: whether `/apply` may copy the box's changes into his real
 folder after he reads `/diff` (today nothing ever reaches his real files);
 and the go-ahead to build, phase by phase. Testing the UI on the real model
